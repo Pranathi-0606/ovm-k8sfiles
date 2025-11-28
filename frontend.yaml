@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ovm-frontend
+  namespace: ovm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ovm-frontend
+  template:
+    metadata:
+      labels:
+        app: ovm-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: pranathi03/ovm-fe-h:latest
+          ports:
+            - containerPort: 80
+          env:
+            - name: VITE_API_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: ovm-config
+                  key: VITE_API_BASE_URL
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ovm-frontend
+  namespace: ovm
+spec:
+  type: ClusterIP
+  selector:
+    app: ovm-frontend
+  ports:
+    - port: 80
+      targetPort: 80

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ovm-config
+  namespace: ovm
+data:
+  VITE_API_BASE_URL: "http://ovm-backend.ovm.svc.cluster.local:7075"
